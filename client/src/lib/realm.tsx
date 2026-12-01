@@ -80,7 +80,9 @@ export function RealmProvider({ children }: { children: ReactNode }) {
   const entered = useRef(false);
 
   useEffect(() => {
-    if (param && !routeId) navigate("/", { replace: true });
+    // Alwani DMC now lives inside the Alwani Travel case study
+    if (param === "dmc") navigate("/projects/alwani", { replace: true });
+    else if (param && !routeId) navigate("/", { replace: true });
   }, [param, routeId, navigate]);
 
   const isOpen = shown !== null;

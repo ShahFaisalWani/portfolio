@@ -48,7 +48,9 @@ export default function MeshGradient({ reduce }: { reduce: boolean }) {
   const [fallback, setFallback] = useState(false);
   const recolor = useRef<() => void>(() => {});
 
-  useEffect(() => recolor.current(), [theme]);
+  useEffect(() => {
+    recolor.current();
+  }, [theme]);
 
   useEffect(() => {
     const canvas = ref.current;

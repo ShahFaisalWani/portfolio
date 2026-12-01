@@ -32,21 +32,10 @@ import alwaniShop from "@/assets/media/alwani-shop.webp";
 import alwaniTour from "@/assets/media/alwani-tour.webp";
 import alwaniTransfers from "@/assets/media/alwani-transfers.webp";
 import alwaniMobileTour from "@/assets/media/alwani-m-tour.webp";
+import alwaniPartners from "@/assets/media/alwani-partners.webp";
 import dmcHero from "@/assets/media/dmc-hero.mp4";
 import dmcHeroSmall from "@/assets/media/dmc-hero-sm.mp4";
 import dmcHeroPoster from "@/assets/media/dmc-hero-poster.webp";
-import dmcExpand from "@/assets/media/dmc-expand.mp4";
-import dmcExpandSmall from "@/assets/media/dmc-expand-sm.mp4";
-import dmcExpandPoster from "@/assets/media/dmc-expand-poster.webp";
-import dmcMap from "@/assets/media/dmc-map.mp4";
-import dmcMapSmall from "@/assets/media/dmc-map-sm.mp4";
-import dmcMapPoster from "@/assets/media/dmc-map-poster.webp";
-import dmcGround from "@/assets/media/dmc-ground.webp";
-import dmcProcess from "@/assets/media/dmc-process.webp";
-import dmcReviews from "@/assets/media/dmc-reviews.webp";
-import dmcBrief from "@/assets/media/dmc-brief.webp";
-import dmcMobileHero from "@/assets/media/dmc-m-hero.webp";
-import dmcMobileThai from "@/assets/media/dmc-m-th.webp";
 import dbz1Video from "@/assets/media/dbz-1.mp4";
 import dbz1Poster from "@/assets/media/dbz-1-poster.webp";
 import dbz2 from "@/assets/media/dbz-2.webp";
@@ -77,6 +66,9 @@ import alphardMobileHeroPoster from "@/assets/media/alphard-m-hero-poster.webp";
 import alphardMobileFaresThai from "@/assets/media/alphard-m-fares-th.webp";
 import alphardModels from "@/assets/media/alphard-models.webp";
 import alphardFooter from "@/assets/media/alphard-footer.webp";
+import mojenCover from "@/assets/media/mojen-cover.webp";
+import booktreePos from "@/assets/media/booktree-pos.webp";
+import booktreeStock from "@/assets/media/booktree-stock.webp";
 
 import certDegree from "@/assets/media/cert-degree.webp";
 import certGrade0 from "@/assets/media/cert-grade-0.webp";
@@ -134,7 +126,7 @@ export type Experience = {
   stack: string[];
 };
 
-/* Same order as the resume. */
+/* Companies only, same order as the resume. Iqra, Mojen, Alwani and Booktree are projects. */
 export const experiences: Experience[] = [
   {
     id: "datax",
@@ -172,37 +164,6 @@ export const experiences: Experience[] = [
     stack: ["Next.js", "FastAPI", "vLLM", "GCP", "Datadog"],
   },
   {
-    id: "iqra",
-    role: "Founder and AI Engineer",
-    company: "Iqra AI",
-    period: "2026 - Now",
-    logo: "/logos/iqra.webp",
-    href: "https://iqra-teacher.vercel.app",
-    summary: "A real-time voice tutor that teaches Quran recitation sound by sound, built and run solo.",
-    highlights: [
-      "Took it to production on LiveKit: the tutor grades recitation sound by sound across a 66-lesson curriculum, from the Arabic alphabet to tajweed.",
-      "Fine-tuned wav2vec 2.0 (XLS-R 300M) into a Quranic Arabic phoneme recognizer at 8.9% phoneme error rate, beating the ~9.5% published on the same data.",
-      "Designed a scripture guardrail so the LLM teacher cannot misquote the Quran: it cites verses by reference and the engine inserts verified text and human recitation.",
-    ],
-    stack: ["LiveKit", "wav2vec 2.0", "Modal", "Next.js"],
-  },
-  {
-    id: "mojen",
-    role: "Co-founder and Developer",
-    company: "Mojen.ai",
-    period: "2024 - Now",
-    logo: "/logos/mojen.png",
-    href: "https://mojen.ai/",
-    summary: "Co-founded and built an AI-driven platform that now has a real user base and revenue.",
-    highlights: [
-      "Built the platform from the ground up with my co-founder.",
-      "Drove 33% weekly active user growth through iterative product and platform improvements.",
-      "Designed and maintained the Docker and AWS infrastructure, cutting operating costs by 30%.",
-      "Now part-time, giving technical direction while the platform runs largely on its own.",
-    ],
-    stack: ["AWS", "Docker", "AI features"],
-  },
-  {
     id: "scg",
     role: "Full Stack Developer, internship",
     company: "SCG",
@@ -213,37 +174,6 @@ export const experiences: Experience[] = [
       "Automated administrative workflows and salary payments, with secure transaction handling, audit trails and data protection.",
     ],
     stack: ["Full stack", "Payroll"],
-  },
-  {
-    id: "alwani",
-    role: "Full Stack Engineer, part-time",
-    company: "Alwani Travel",
-    period: "2023 - Now",
-    logo: "/logos/alwani.png",
-    href: "https://www.alwanitravel.com",
-    summary: "The travel agency’s only engineer, from its booking site to its B2B site for travel agents.",
-    highlights: [
-      "Built alwanitravel.com in React, Strapi and Stripe in 2023, then rebuilt it in 2026 on Next.js, NestJS and PostgreSQL.",
-      "Shipped a Claude tool-use importer that turns a supplier’s page, image or text into a tour draft for the admin to review.",
-      "Put Omise and PayPal behind one payment interface, so every decline, retry and late 3-D Secure approval settles into a single order.",
-      "Run delivery through a Claude Code multi-agent workflow with verification gates, about 350 tasks shipped in seven months.",
-    ],
-    stack: ["Next.js", "NestJS", "PostgreSQL", "Claude API"],
-  },
-  {
-    id: "booktree",
-    role: "Full Stack Developer, freelance",
-    company: "Booktree",
-    period: "2023",
-    logo: "/logos/booktree.png",
-    summary: "Built a bookstore management system and POS from scratch with the client.",
-    highlights: [
-      "Turned the client’s goals into specs, then built the store system in React.",
-      "Built a REST API and POS that made transactions 50% faster.",
-      "Stock management cut inventory errors and costs by 40%.",
-      "Automated CI/CD with GitHub Actions and DigitalOcean.",
-    ],
-    stack: ["React", "REST API", "GitHub Actions", "DigitalOcean"],
   },
 ];
 
@@ -264,7 +194,7 @@ export type Media = { alt: string; w: number; h: number; span?: "wide"; focus?: 
 );
 
 export type Project = {
-  id: "iqra" | "alwani" | "dmc" | "robox" | "dbz" | "alphard";
+  id: "iqra" | "alwani" | "alphard" | "mojen" | "robox" | "booktree" | "dbz";
   title: string;
   kicker: string;
   year?: string;
@@ -283,6 +213,69 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "alwani",
+    title: "Alwani Travel",
+    kicker: "Tour booking platform",
+    year: "2026",
+    role: "Sole engineer",
+    featured: true,
+    summary:
+      "The booking platform of a licensed Phuket travel agency: tours, tickets and transfers from search to checkout, rebuilt in 2026 on Next.js, NestJS and PostgreSQL, with a trade site and partner accounts for travel agencies beside it.",
+    stats: [
+      { value: "~80", label: "tours, tickets and transfers on sale" },
+      { value: "350", label: "tasks shipped in seven months through a multi-agent workflow" },
+    ],
+    details: [
+      "Built alwanitravel.com as the company’s only engineer: first in React and Strapi with Stripe in 2023, then rebuilt in 2026 as a Next.js, NestJS and PostgreSQL platform that runs the whole catalogue and every booking.",
+      "Shipped a Claude tool-use importer that turns a supplier’s web page, image or text into a structured tour draft, which the non-technical admin reviews before it goes live.",
+      "Put Omise and PayPal behind one payment-provider interface, so declines, retries and late 3-D Secure approvals all settle into a single order, and refunds follow one cancellation policy.",
+      "Automated my own delivery with a Claude Code multi-agent workflow: a file-based task queue, agents sized to each task and verification gates before every commit, about 350 tasks shipped in seven months.",
+      "Built the trade side as well: Alwani DMC, a bilingual site where travel agents see what the Phuket team runs on the ground and send a brief for a costed plan, and Alwani Travel Partners, where registered travel companies apply online for a partner account.",
+    ],
+    stack: ["Next.js", "NestJS", "PostgreSQL", "Claude API", "Omise", "PayPal"],
+    links: [
+      { label: "Visit alwanitravel.com", href: "https://www.alwanitravel.com" },
+      { label: "Alwani DMC, for travel agents", href: "https://dmc.alwanitravel.com" },
+      { label: "Alwani Travel Partners", href: "https://partners.alwanitravel.com" },
+    ],
+    cover: { kind: "video", src: alwaniHero, small: alwaniHeroSmall, poster: alwaniHeroPoster, posterAt: 1, alt: "Alwani Travel home page: aerial film of the Similan Islands under the headline Book Phuket with a local desk that answers", w: 2880, h: 1800, focus: "0% 0%" },
+    gallery: [
+      { kind: "video", src: alwaniStory, small: alwaniStorySmall, poster: alwaniStoryPoster, posterAt: 4.9, alt: "A day trip told as a pinned scroll story, stop by stop", w: 2880, h: 1800, span: "wide" },
+      { kind: "image", src: alwaniShop, alt: "The catalogue with category rail and filters", w: 1920, h: 1200 },
+      { kind: "video", src: alwaniMap, poster: alwaniMapPoster, posterAt: 6.3, alt: "Five destinations on one map, each with its tours", w: 1920, h: 1200 },
+      { kind: "video", src: alwaniMobileScroll, poster: alwaniMobileScrollPoster, posterAt: 0.5, alt: "The home page on a phone", w: 780, h: 1688 },
+      { kind: "image", src: alwaniMobileTour, alt: "A tour page on a phone with the booking bar", w: 780, h: 1688 },
+      { kind: "image", src: alwaniTour, alt: "Tour page with photo mosaic and booking card", w: 1920, h: 1200 },
+      { kind: "video", src: alwaniBooking, poster: alwaniBookingPoster, posterAt: 13.4, alt: "Picking a date, a package and travellers", w: 1920, h: 1200 },
+      { kind: "video", src: dmcHero, small: dmcHeroSmall, poster: dmcHeroPoster, posterAt: 1, alt: "Alwani DMC, the trade site for travel agents, with film playing through the headline We handle Thailand", w: 2880, h: 2120 },
+      { kind: "image", src: alwaniPartners, alt: "Alwani Travel Partners, where travel companies apply for a partner account", w: 1920, h: 1200 },
+      { kind: "image", src: alwaniTransfers, alt: "Airport transfers run by Alwani’s own vans and drivers", w: 1920, h: 1200 },
+    ],
+  },
+  {
+    id: "mojen",
+    title: "Mojen.ai",
+    kicker: "AI image platform",
+    year: "2024",
+    role: "Co-founder and developer",
+    featured: true,
+    summary: "An AI image generator and editor for graphic designers in Thailand, built from the ground up with my co-founder. It has a real user base and revenue.",
+    stats: [
+      { value: "33%", label: "weekly active user growth" },
+      { value: "30%", label: "lower running costs on Docker and AWS" },
+    ],
+    details: [
+      "Co-founded Mojen.ai and built it from the ground up with my co-founder: AI image generation and editing in one place, made for Thai graphic designers.",
+      "Drove 33% weekly active user growth through iterative product and platform improvements.",
+      "Designed and maintained the Docker and AWS infrastructure behind it, cutting operating costs by 30%.",
+      "Now part-time, giving technical direction while the platform runs largely on its own.",
+    ],
+    stack: ["Solid.js", "Next.js", "Go", "Python", "Docker", "AWS"],
+    links: [{ label: "Visit mojen.ai", href: "https://mojen.ai/" }],
+    cover: { kind: "image", src: mojenCover, alt: "The Mojen.ai corgi", w: 1920, h: 1200, focus: "50% 50%" },
+    gallery: [],
+  },
   {
     id: "iqra",
     title: "Iqra AI",
@@ -318,69 +311,26 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "alwani",
-    title: "Alwani Travel",
-    kicker: "Tour booking platform",
-    year: "2026",
-    role: "Sole engineer",
-    featured: true,
-    summary:
-      "The booking platform of a licensed Phuket travel agency: tours, tickets and transfers from search to checkout, rebuilt in 2026 on Next.js, NestJS and PostgreSQL.",
-    stats: [
-      { value: "~80", label: "tours, tickets and transfers on sale" },
-      { value: "350", label: "tasks shipped in seven months through a multi-agent workflow" },
-    ],
+    id: "robox",
+    title: "Autonomous Service Robot",
+    kicker: "Robotics",
+    links: [],
+    summary: "A mobile robot that maps a room with LIDAR and plans its own collision-free path.",
     details: [
-      "Built alwanitravel.com as the company’s only engineer: first in React and Strapi with Stripe in 2023, then rebuilt in 2026 as a Next.js, NestJS and PostgreSQL platform that runs the whole catalogue and every booking.",
-      "Shipped a Claude tool-use importer that turns a supplier’s web page, image or text into a structured tour draft, which the non-technical admin reviews before it goes live.",
-      "Put Omise and PayPal behind one payment-provider interface, so declines, retries and late 3-D Secure approvals all settle into a single order, and refunds follow one cancellation policy.",
-      "Automated my own delivery with a Claude Code multi-agent workflow: a file-based task queue, agents sized to each task and verification gates before every commit, about 350 tasks shipped in seven months.",
+      "Built autonomous navigation with SLAM on ROS2.",
+      "Designed the circuits linking the LIDAR, motors and onboard processor.",
+      "Wrote the path planning for collision-free movement.",
     ],
-    stack: ["Next.js", "NestJS", "PostgreSQL", "Claude API", "Omise", "PayPal"],
-    links: [{ label: "Visit alwanitravel.com", href: "https://www.alwanitravel.com" }],
-    cover: { kind: "video", src: alwaniHero, small: alwaniHeroSmall, poster: alwaniHeroPoster, posterAt: 1, alt: "Alwani Travel home page with a speedboat video behind the search", w: 2880, h: 1800, focus: "0% 0%" },
+    stack: ["ROS2", "SLAM", "LIDAR", "Circuits"],
+    cover: { kind: "image", src: robox1, alt: "The service robot with its LIDAR sensor on top", w: 1000, h: 1333, focus: "50% 50%" },
     gallery: [
-      { kind: "video", src: alwaniStory, small: alwaniStorySmall, poster: alwaniStoryPoster, posterAt: 4.9, alt: "A day trip told as a pinned scroll story, stop by stop", w: 2880, h: 1800, span: "wide" },
-      { kind: "image", src: alwaniShop, alt: "The catalogue with category rail and filters", w: 1920, h: 1200 },
-      { kind: "video", src: alwaniMap, poster: alwaniMapPoster, posterAt: 6.3, alt: "Five destinations on one map, each with its tours", w: 1920, h: 1200 },
-      { kind: "video", src: alwaniMobileScroll, poster: alwaniMobileScrollPoster, posterAt: 0.5, alt: "The home page on a phone", w: 780, h: 1688 },
-      { kind: "image", src: alwaniMobileTour, alt: "A tour page on a phone with the booking bar", w: 780, h: 1688 },
-      { kind: "image", src: alwaniTour, alt: "Tour page with photo mosaic and booking card", w: 1920, h: 1200 },
-      { kind: "video", src: alwaniBooking, poster: alwaniBookingPoster, posterAt: 13.4, alt: "Picking a date, a package and travellers", w: 1920, h: 1200 },
-      { kind: "image", src: alwaniTransfers, alt: "Airport transfers run by Alwani’s own vans and drivers", w: 1920, h: 1200 },
-    ],
-  },
-  {
-    id: "dmc",
-    title: "Alwani DMC",
-    kicker: "B2B site for travel agents",
-    year: "2026",
-    role: "Sole engineer",
-    featured: true,
-    summary:
-      "The trade side of Alwani Travel: a bilingual site where travel agents and tour operators see what the Phuket team runs on the ground, then send a brief for a costed plan.",
-    stats: [
-      { value: "5", label: "destinations, drawn on one map as you scroll" },
-      { value: "2", label: "languages, English and Thai" },
-    ],
-    details: [
-      "Designed and built the B2B site for travel agencies and tour operators who resell Alwani’s tours, tickets, transfers and group programmes under their own brand.",
-      "Told the offer as one scroll story: a headline that plays film through its letters and opens into it, service panels that widen one at a time, and a dotted map that draws the route to each destination.",
-      "Turned the quote request into a brief form that writes the message for WhatsApp or email, so an agency can ask for a costed plan without making an account.",
-      "Shipped it in English and Thai.",
-    ],
-    stack: ["Next.js", "GSAP", "Lenis"],
-    links: [{ label: "Visit dmc.alwanitravel.com", href: "https://dmc.alwanitravel.com" }],
-    cover: { kind: "video", src: dmcHero, small: dmcHeroSmall, poster: dmcHeroPoster, posterAt: 1, alt: "Alwani DMC home page with film playing through the headline We handle Thailand", w: 2880, h: 2120 },
-    gallery: [
-      { kind: "video", src: dmcExpand, small: dmcExpandSmall, poster: dmcExpandPoster, posterAt: 8.74, alt: "The headline opens into the film, then four service panels widen in turn", w: 2880, h: 1800, span: "wide" },
-      { kind: "image", src: dmcGround, alt: "What agents can hold the team to: own vans, a tourism licence, a person on call", w: 1920, h: 1200 },
-      { kind: "image", src: dmcProcess, alt: "What happens after an agency sends a brief", w: 1920, h: 1200 },
-      { kind: "image", src: dmcMobileHero, alt: "The home page on a phone, in English", w: 780, h: 1688 },
-      { kind: "image", src: dmcMobileThai, alt: "The same page in Thai", w: 780, h: 1688 },
-      { kind: "video", src: dmcMap, small: dmcMapSmall, poster: dmcMapPoster, posterAt: 9.6, alt: "A dotted map draws the route from Phuket to each destination", w: 2880, h: 1800, span: "wide" },
-      { kind: "image", src: dmcReviews, alt: "Reviews from agencies and tour operators", w: 1920, h: 1200 },
-      { kind: "image", src: dmcBrief, alt: "The brief form that writes the message for WhatsApp or email", w: 1920, h: 1200 },
+      { kind: "image", src: robox5, alt: "Occupancy grid map built by the robot", w: 785, h: 568 },
+      { kind: "image", src: robox1, alt: "The robot, side view", w: 1000, h: 1333 },
+      { kind: "image", src: robox2, alt: "The robot, top view with LIDAR", w: 1000, h: 1333 },
+      { kind: "image", src: robox3, alt: "Odometry geometry for the drive model", w: 1079, h: 701 },
+      { kind: "image", src: robox4, alt: "Raw LIDAR scan points", w: 725, h: 520 },
+      { kind: "image", src: robox6, alt: "RViz layout", w: 1061, h: 559, span: "wide" },
+      { kind: "image", src: robox7, alt: "Navigation goal and costmap in RViz", w: 1024, h: 646 },
     ],
   },
   {
@@ -407,29 +357,6 @@ export const projects: Project[] = [
       { kind: "image", src: dbz2, alt: "Game start screen with wallet connect", w: 720, h: 443 },
       { kind: "image", src: dbz4, alt: "Minted card collection on OpenSea", w: 1600, h: 982, span: "wide" },
       { kind: "image", src: dbz3, alt: "Single minted NFT detail page", w: 720, h: 377 },
-    ],
-  },
-  {
-    id: "robox",
-    title: "Autonomous Service Robot",
-    kicker: "Robotics",
-    links: [],
-    summary: "A mobile robot that maps a room with LIDAR and plans its own collision-free path.",
-    details: [
-      "Built autonomous navigation with SLAM on ROS2.",
-      "Designed the circuits linking the LIDAR, motors and onboard processor.",
-      "Wrote the path planning for collision-free movement.",
-    ],
-    stack: ["ROS2", "SLAM", "LIDAR", "Circuits"],
-    cover: { kind: "image", src: robox1, alt: "The service robot with its LIDAR sensor on top", w: 1000, h: 1333, focus: "50% 50%" },
-    gallery: [
-      { kind: "image", src: robox5, alt: "Occupancy grid map built by the robot", w: 785, h: 568 },
-      { kind: "image", src: robox1, alt: "The robot, side view", w: 1000, h: 1333 },
-      { kind: "image", src: robox2, alt: "The robot, top view with LIDAR", w: 1000, h: 1333 },
-      { kind: "image", src: robox3, alt: "Odometry geometry for the drive model", w: 1079, h: 701 },
-      { kind: "image", src: robox4, alt: "Raw LIDAR scan points", w: 725, h: 520 },
-      { kind: "image", src: robox6, alt: "RViz layout", w: 1061, h: 559, span: "wide" },
-      { kind: "image", src: robox7, alt: "Navigation goal and costmap in RViz", w: 1024, h: 646 },
     ],
   },
   {
@@ -460,6 +387,24 @@ export const projects: Project[] = [
       { kind: "image", src: alphardModels, alt: "The two Alphards side by side", w: 1920, h: 1200 },
       { kind: "image", src: alphardFooter, alt: "The footer, with Phuket footage showing through the wordmark", w: 1920, h: 1200 },
     ],
+  },
+  {
+    id: "booktree",
+    title: "Booktree",
+    kicker: "Bookstore system and POS",
+    year: "2023",
+    role: "Freelance, full stack",
+    summary: "A store system and point of sale for a Thai bookstore, built from scratch with the client: stock, sales reports and a checkout that made transactions 50% faster.",
+    details: [
+      "Turned the client’s goals into specs, then built the store system in React with an Express and MySQL API.",
+      "Built the point of sale: scan or search a book, apply discounts, take cash and work out the change. It made transactions 50% faster.",
+      "Stock management cut inventory errors and costs by 40%.",
+      "Automated CI/CD with GitHub Actions and DigitalOcean.",
+    ],
+    stack: ["React", "Express", "MySQL", "GitHub Actions", "DigitalOcean"],
+    links: [],
+    cover: { kind: "image", src: booktreePos, alt: "The point of sale with three books in the cart and the change worked out", w: 1920, h: 1200, focus: "50% 20%" },
+    gallery: [{ kind: "image", src: booktreeStock, alt: "Stock management: every title with its price, discount and count", w: 1920, h: 1200, span: "wide" }],
   },
 ];
 

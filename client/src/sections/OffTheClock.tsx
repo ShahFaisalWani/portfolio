@@ -1,237 +1,207 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import BlurTitle from "@/components/BlurTitle";
 import { useReducedMotionPref } from "@/lib/use-media";
-import { afterLoad, visibleLoop } from "@/lib/gl";
-import { createCrumble, type Crumble, type Window } from "@/lib/crumble";
-import fb1 from "@/assets/media/fb-1.webp";
-import fb2 from "@/assets/media/fb-2.webp";
-import fb4 from "@/assets/media/fb-4.webp";
-import fb6 from "@/assets/media/fb-6.webp";
-import fb6xl from "@/assets/media/fb-6-xl.webp";
-import fb8 from "@/assets/media/fb-8.webp";
-import fb9 from "@/assets/media/fb-9.webp";
-import fb10 from "@/assets/media/fb-10.webp";
+import { useTheme } from "@/lib/theme";
+import { afterLoad, cssColor, visibleLoop } from "@/lib/gl";
+import { createTunnel, type Tunnel, type TunnelPhoto } from "@/lib/tunnel";
+import finaleSrc from "@/assets/media/tunnel/finale.webp";
 
 /*
-  One photo, then the season under it. The section opens on a single big photo. Scrolling the
-  sticky stage breaks it into pixels: windows open over each photo of a collage underneath, from
-  the middle of that photo out and one photo after another. Around each window the big photo
-  steps down in resolution until every card is a single pixel, then the pixels come loose, tumble
-  toward the camera and fall away (lib/crumble.ts, WebGL 2). Under it the collage comes up out of
-  shadow and settles. At the end all six are there, whole and uncropped, as real <img>s.
-  Reduced motion or no WebGL 2: all seven photos as a plain spread.
+  Off the clock as a tunnel of football seasons. The sticky stage holds a WebGL 2 tunnel
+  (lib/tunnel.ts) lined with 35 photos; scrolling flies down it, past one season after another.
+  The photos are made of pixels, like the hero: each gathers out of drifting pixels far down the
+  tunnel, is sharp while it can be read, and comes apart as the camera reaches it, its pixels
+  streaming past. Flick the scroll fast and the view warps (wider field of view, streaking
+  dust, a zoom blur toward the vanishing point). The exit is the team lifting a trophy: it waits
+  at the far end from the start, and the flight settles in front of it. The pointer turns the
+  camera a little, and its trail lifts pixels off the photos it passes.
+  Reduced motion or no WebGL 2: every photo as a plain masonry spread.
 */
 
 const COPY = "When I’m not at a keyboard, I’m on a football pitch. A few trophies came home too.";
 
-const HERO = { src: fb6xl, w: 2048, h: 1365, pos: [0.5, 0.62] as const, alt: "Faisal dribbling past a defender" };
+const urls = import.meta.glob("../assets/media/tunnel/[0-9]*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const src = (n: number) => urls[`../assets/media/tunnel/${String(n).padStart(2, "0")}.webp`];
 
-const PHOTOS = {
-  fb9: { src: fb9, w: 1400, h: 933, caption: "Chill Chill Cup, champions", alt: "Holding the Chill Chill Cup trophy in Phuket" },
-  fb8: { src: fb8, w: 1200, h: 800, caption: "Rising for a header", alt: "Rising for a header" },
-  fb2: { src: fb2, w: 1400, h: 1050, caption: "A trophy under the lights", alt: "With a trophy on the pitch at night" },
-  fb10: { src: fb10, w: 1400, h: 1050, caption: "K&L Sport Phuket Cup, champions", alt: "Holding the K&L Sport Phuket Cup trophy" },
-  fb4: { src: fb4, w: 1400, h: 933, caption: "Onto the ball in orange", alt: "Running onto the ball in an orange kit" },
-  fb1: { src: fb1, w: 1400, h: 934, caption: "Five-a-side, Prime Cup", alt: "On the ball in a five-a-side match" },
-};
-type Key = keyof typeof PHOTOS;
-/* justified rows: every photo at its own shape, each row exactly the plate's width */
-const ROWS_WIDE: Key[][] = [
-  ["fb9", "fb8", "fb2"],
-  ["fb10", "fb4", "fb1"],
-];
-const ROWS_NARROW: Key[][] = [
-  ["fb9", "fb8"],
-  ["fb2", "fb10"],
-  ["fb4", "fb1"],
-];
-/* the order the windows open in, by photo */
-const DELAY: Record<Key, number> = { fb8: 0, fb10: 0.05, fb2: 0.1, fb9: 0.15, fb1: 0.2, fb4: 0.25 };
+/* in flight order, nearest first */
+const PHOTOS: (TunnelPhoto & { alt: string })[] = (
+  [
+    [960, 640, "Dribbling past a defender"],
+    [960, 640, "Striking the ball under the lights in a white and pink kit"],
+    [960, 640, "Holding the Chill Chill Cup trophy in Phuket"],
+    [960, 640, "The team lined up before kick-off"],
+    [960, 640, "Holding off a sliding tackle"],
+    [960, 640, "Rising for a header"],
+    [960, 640, "Dribbling at the K&N Sport Phuket Cup"],
+    [960, 640, "Lining up before a match in blue and pink"],
+    [960, 720, "With a trophy on the pitch at night"],
+    [960, 640, "Pressing in blue at the Bangtao Open Cup"],
+    [960, 640, "Turning past a defender in pink"],
+    [721, 960, "With a teammate and the Silan Football Lista trophy"],
+    [960, 640, "Controlling a high ball"],
+    [960, 640, "Striding onto the ball in red and yellow"],
+    [960, 638, "Team photo at the Phuket SBOTOP Champion Cup"],
+    [960, 640, "Shielding the ball from a defender"],
+    [640, 960, "Waiting for the restart on a floodlit pitch"],
+    [960, 640, "Running onto the ball in an orange kit"],
+    [960, 640, "Taking the ball past a defender at night"],
+    [960, 640, "Team photo at the Chill Chill Marathon Cup 2022"],
+    [960, 640, "At full stretch for the ball in grey"],
+    [960, 720, "Holding the K&N Sport Phuket Cup trophy"],
+    [960, 640, "Running onto the ball under the lights"],
+    [640, 960, "Walking back in a red and black kit"],
+    [960, 640, "A scramble for the ball in green"],
+    [960, 640, "On the ball in a five-a-side match"],
+    [960, 640, "Lining up a shot on a big pitch"],
+    [720, 960, "A tangle in the box under the lights"],
+    [960, 640, "By the goal in blue and red"],
+    [960, 640, "Shaking hands before a match"],
+    [960, 640, "Pointing the way on a five-a-side pitch"],
+    [960, 640, "On the ball in a pink kit"],
+    [960, 640, "Before a Tuesday League game"],
+    [640, 960, "Team portrait in a red kit"],
+    [960, 640, "Shooting on a floodlit pitch"],
+  ] as const
+).map(([w, h, alt], i) => ({ src: src(i + 1), w, h, alt }));
 
-/* the sticky track, in steps of half a screen: hold the photo, the reveal, hold the collage */
-const HOLD = 0.5;
-const REVEAL = 2.6;
-const END = 0.6;
-const TOTAL = HOLD + REVEAL + END;
-const TRACK_VH = Math.round(TOTAL * 50);
+const FINALE = { src: finaleSrc, w: 2048, h: 1152, alt: "Lifting the Silan Football Lista trophy with the team", caption: "Silan Football Lista, champions" };
+
+/* the sticky track: long enough to fly past every photo at a readable pace */
+const TRACK_VH = 520;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-function Collage({ rows, className }: { rows: Key[][]; className: string }) {
-  return (
-    <div className={`flex-col gap-2 md:gap-3 ${className}`}>
-      {rows.map((row) => (
-        <div key={row.join()} className="flex gap-2 md:gap-3">
-          {row.map((k) => {
-            const p = PHOTOS[k];
-            return (
-              <figure
-                key={k}
-                data-tile={k}
-                className="group relative overflow-hidden rounded-[16px] bg-surface-1"
-                style={{ flex: `${p.w / p.h} 1 0%`, aspectRatio: `${p.w} / ${p.h}` }}
-              >
-                <img
-                  src={p.src}
-                  alt={p.alt}
-                  width={p.w}
-                  height={p.h}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover [scale:calc(1.08-0.08*var(--reveal,1))]"
-                />
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-4 pb-3 pt-10 text-[0.9rem] font-[560] text-on-photo opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {p.caption}
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Reveal({ onFail }: { onFail: () => void }) {
+function Flight({ onFail }: { onFail: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const plateRef = useRef<HTMLDivElement>(null);
-  const posterRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLParagraphElement>(null);
   const fail = useRef(onFail);
   useEffect(() => {
     fail.current = onFail;
   });
+  const { theme } = useTheme();
+  const recolor = useRef<() => void>(() => {});
+  useEffect(() => {
+    recolor.current();
+  }, [theme]);
 
   useEffect(() => {
     const section = ref.current!;
     const stage = stageRef.current!;
-    const plate = plateRef.current!;
     const canvas = canvasRef.current!;
-    let crumble: Crumble | null = null;
+    let tunnel: Tunnel | null = null;
     let cancelled = false;
-    let dirty = true;
-    let ready = false;
     let stop = () => {};
+    let idle: number = 0;
     let ro: ResizeObserver | null = null;
-    let track = 1;
     let x = -1;
-    let drawn = -1;
     let last = 0;
-
-    const measure = () => {
-      if (!crumble) return;
-      const s = stage.getBoundingClientRect();
-      const rel = (r: DOMRect) => ({ x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height });
-      // only the collage that is showing (wide or narrow rows)
-      const windows: Window[] = Array.from(plate.querySelectorAll<HTMLElement>("[data-tile]"))
-        .filter((el) => el.offsetParent !== null)
-        .map((el) => ({ ...rel(el.getBoundingClientRect()), delay: DELAY[el.dataset.tile as Key] }));
-      crumble.layout({ w: s.width, h: s.height }, rel(plate.getBoundingClientRect()), windows);
-      track = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      dirty = true;
+    const ptr = { x: 0, y: 0, ex: 0, ey: 0 };
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const onMove = (e: PointerEvent) => {
+      const r = stage.getBoundingClientRect();
+      ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ptr.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      tunnel?.poke(ptr.x, ptr.y);
+    };
+    const onLeave = () => {
+      ptr.x = 0;
+      ptr.y = 0;
     };
 
     const frame = (now: number) => {
-      if (!crumble || !ready) return;
+      if (!tunnel) return;
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
       last = now;
-      const top = section.getBoundingClientRect().top;
-      const target = clamp01((clamp01(-top / track) * TOTAL - HOLD) / REVEAL);
-      // a little give on top of the smooth scroll, so a dragged scrollbar still crumbles smoothly
-      x = x < 0 ? target : x + (target - x) * (1 - Math.exp(-dt / 0.07));
-      if (Math.abs(target - x) < 0.0003) x = target;
-      if (x === drawn && !dirty) return;
-      drawn = x;
-      dirty = false;
-      crumble.render(x);
-      plate.style.setProperty("--reveal", x.toFixed(4));
-      // the canvas now draws the photo: the poster can step aside
-      if (posterRef.current) posterRef.current.style.opacity = "0";
+      const track = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      const target = clamp01(-section.getBoundingClientRect().top / track);
+      // a little give on top of the smooth scroll, so a dragged scrollbar still flies smoothly
+      x = x < 0 ? target : x + (target - x) * (1 - Math.exp(-dt / 0.08));
+      if (Math.abs(target - x) < 0.00005) x = target;
+      ptr.ex += (ptr.x - ptr.ex) * (1 - Math.exp(-dt / 0.25));
+      ptr.ey += (ptr.y - ptr.ey) * (1 - Math.exp(-dt / 0.25));
+      tunnel.render({ progress: x, time: now / 1000, px: ptr.ex, py: ptr.ey });
+      canvas.dataset.ready = "";
+      // the copy leaves as the flight starts; the caption comes up in front of the finale
+      const leave = clamp01(x / 0.07);
+      copyRef.current!.style.opacity = String(1 - leave);
+      copyRef.current!.style.transform = `translateY(${-leave * 40}px)`;
+      endRef.current!.style.opacity = String(clamp01((x - 0.93) / 0.06));
     };
 
     const start = async () => {
+      // shaders, buffers and the photo decodes wait for an idle moment after load
       await afterLoad();
       if (cancelled) return;
-      crumble = createCrumble(canvas, HERO, () => {
-        ready = true;
-        dirty = true;
+      const colors = () => ({
+        canvas: cssColor("--canvas"),
+        surface: cssColor("--surface-1"),
+        ink: cssColor("--ink"),
+        hairline: cssColor("--hairline"),
+        accent: cssColor("--accent"),
       });
-      if (!crumble) return fail.current();
-      measure();
-      ro = new ResizeObserver(measure);
-      ro.observe(stage);
-      ro.observe(plate);
+      tunnel = createTunnel(canvas, PHOTOS, FINALE, colors());
+      if (!tunnel) return fail.current();
+      recolor.current = () => tunnel?.recolor(colors());
+      ro = new ResizeObserver(() => tunnel?.layout());
+      ro.observe(canvas);
+      if (fine) {
+        stage.addEventListener("pointermove", onMove);
+        stage.addEventListener("pointerleave", onLeave);
+      }
+      // photos go up to the GPU in idle time, one at a time, before anyone gets here
+      const pump = () => {
+        if (cancelled || !tunnel) return;
+        const more = tunnel.pump();
+        if (more) idle = typeof window.requestIdleCallback === "function" ? requestIdleCallback(pump, { timeout: 500 }) : window.setTimeout(pump, 50);
+      };
+      pump();
       stop = visibleLoop(section, frame, "10% 0px");
     };
-    // build it in the first idle moment after load: compiling the shaders and uploading the photo
-    // take a frame or two, which must not land in the middle of someone's scroll
     start();
 
     return () => {
       cancelled = true;
+      if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
+      clearTimeout(idle);
       ro?.disconnect();
       stop();
-      crumble?.dispose();
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+      recolor.current = () => {};
+      tunnel?.dispose();
     };
   }, []);
 
   return (
-    <section
-      ref={ref}
-      id="section_offwork"
-      aria-label="Off the clock"
-      className="relative"
-      style={{ height: `calc(100dvh + ${TRACK_VH}vh)` }}
-    >
+    <section ref={ref} id="section_offwork" aria-label="Off the clock" className="relative" style={{ height: `calc(100dvh + ${TRACK_VH}vh)` }}>
       <div ref={stageRef} className="sticky top-0 h-[100dvh] overflow-hidden">
-        <div className="mx-auto flex h-full max-w-[1680px] flex-col px-5 pb-6 pt-[5.5rem] md:px-10 md:pb-10 md:pt-28">
-          <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-12 md:gap-10">
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={`A tunnel of ${PHOTOS.length} photos from my football seasons, ending on the team lifting the Silan Football Lista trophy`}
+          className="fade-ready absolute inset-0 h-full w-full"
+        />
+        {/* the copy sits on clean canvas while the tunnel opens up behind it */}
+        <div ref={copyRef} className="pointer-events-none relative bg-gradient-to-b from-canvas via-canvas/80 to-transparent pb-24 will-change-transform">
+          <div className="mx-auto grid max-w-[1680px] grid-cols-1 items-end gap-3 px-5 pt-[5.5rem] md:grid-cols-12 md:gap-10 md:px-10 md:pt-28">
             <BlurTitle className="type-title md:col-span-7">Off the clock.</BlurTitle>
             <p className="type-lead max-w-[36ch] text-muted md:col-span-5 md:justify-self-end">{COPY}</p>
           </div>
-          <div className="mt-6 grid min-h-0 flex-1 place-items-center [container-type:size] md:mt-10">
-            <div
-              ref={plateRef}
-              className="relative w-[min(100cqw,92cqh)] md:w-[min(100cqw,212cqh)]"
-              style={{ "--reveal": 0 } as CSSProperties}
-            >
-              <Collage rows={ROWS_WIDE} className="hidden md:flex" />
-              <Collage rows={ROWS_NARROW} className="flex md:hidden" />
-              {/* the collage waits in the big photo's shadow */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] bg-black [opacity:calc(0.55*(1-var(--reveal,1)))]" />
-              <img
-                ref={posterRef}
-                src={HERO.src}
-                alt={HERO.alt}
-                width={HERO.w}
-                height={HERO.h}
-                loading="lazy"
-                decoding="async"
-                className="pointer-events-none absolute inset-0 h-full w-full rounded-[16px] object-cover"
-                style={{ objectPosition: `${HERO.pos[0] * 100}% ${HERO.pos[1] * 100}%` }}
-              />
-            </div>
-          </div>
         </div>
-        <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+        <p ref={endRef} aria-hidden="true" className="type-meta absolute inset-x-0 bottom-[max(1.25rem,3.5dvh)] text-center text-muted opacity-0">
+          {FINALE.caption}
+        </p>
       </div>
     </section>
   );
 }
 
 /* reduced motion, or no WebGL 2: every photo at once, uncropped */
-const SPREAD: { src: string; w: number; h: number; alt: string; span: string }[] = [
-  { ...HERO, src: fb6, w: 1400, h: 933, span: "col-span-2 md:col-span-7" },
-  { ...PHOTOS.fb9, span: "md:col-span-5" },
-  { ...PHOTOS.fb8, span: "md:col-span-4" },
-  { ...PHOTOS.fb2, span: "md:col-span-4" },
-  { ...PHOTOS.fb10, span: "md:col-span-4" },
-  { ...PHOTOS.fb4, span: "md:col-span-6" },
-  { ...PHOTOS.fb1, span: "col-span-2 md:col-span-6" },
-];
-
 function Spread() {
+  const all = [{ ...FINALE, w: FINALE.w, h: FINALE.h }, ...PHOTOS];
   return (
     <section id="section_offwork" aria-label="Off the clock" className="relative px-5 py-24 md:px-10 md:py-36">
       <div className="mx-auto max-w-[1680px]">
@@ -239,9 +209,9 @@ function Spread() {
           <BlurTitle className="type-title md:col-span-7">Off the clock.</BlurTitle>
           <p className="type-lead max-w-[36ch] text-muted md:col-span-5 md:justify-self-end">{COPY}</p>
         </div>
-        <div className="mt-14 grid grid-cols-2 items-start gap-3 md:mt-20 md:grid-cols-12 md:gap-6">
-          {SPREAD.map((s) => (
-            <figure key={s.src} className={`overflow-hidden rounded-[16px] bg-surface-1 ${s.span}`}>
+        <div className="mt-14 columns-2 gap-3 md:mt-20 md:columns-3 md:gap-4 xl:columns-4">
+          {all.map((s) => (
+            <figure key={s.src} className="mb-3 break-inside-avoid overflow-hidden rounded-[16px] bg-surface-1 md:mb-4">
               <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" className="h-auto w-full" />
             </figure>
           ))}
@@ -255,5 +225,5 @@ export default function OffTheClock() {
   const reduce = useReducedMotionPref();
   const [noGl, setNoGl] = useState(false);
   if (reduce || noGl) return <Spread />;
-  return <Reveal onFail={() => setNoGl(true)} />;
+  return <Flight onFail={() => setNoGl(true)} />;
 }

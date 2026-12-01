@@ -12,6 +12,7 @@ import OffTheClock from "@/sections/OffTheClock";
 import Footer from "@/sections/Footer";
 import LogoMarquee from "@/sections/LogoMarquee";
 import Cursor from "@/components/Cursor";
+import PixelCat from "@/components/PixelCat";
 import { ContactProvider } from "@/lib/contact";
 import { RealmProvider, useRealm } from "@/lib/realm";
 import { SmoothScrollProvider } from "@/lib/smooth-scroll";
@@ -68,6 +69,7 @@ export default function Home() {
           <Layers />
           <ContactDialog />
           <div className="grain" aria-hidden="true" />
+          <PixelCat />
           <Cursor />
         </RealmProvider>
       </ContactProvider>

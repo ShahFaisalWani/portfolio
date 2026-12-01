@@ -8,7 +8,6 @@ import { coverStage, useRealm } from "@/lib/realm";
 import { drawable, drawMosaic, easeIn, easeOut, loadImage, parsePos, shuffleOrder, sizeCanvas, type Drawable } from "@/lib/mosaic";
 import { scramble } from "@/lib/scramble";
 import ProjectMedia from "./ProjectMedia";
-import FlutedGlass from "@/components/FlutedGlass";
 import BlurTitle from "@/components/BlurTitle";
 import PixelResolve from "@/components/PixelResolve";
 
@@ -20,7 +19,8 @@ import PixelResolve from "@/components/PixelResolve";
   same move as the page transition between case studies, on one screen. Clicking the screen or
   "Case study" opens the case study layer (lib/realm.tsx), morphing the screen into its hero.
   Below 1024px, or with reduced motion, it is a list whose covers resolve as they scroll in.
-  Earlier builds sit below, three across, with ribbed glass that clears under the pointer.
+  Earlier builds sit below, two across and four across on wide screens: each cover resolves
+  out of its own pixels as it scrolls in, like the rest of the site.
 */
 
 const featured = projects.filter((p) => p.featured);
@@ -418,9 +418,9 @@ export default function Projects() {
               <h3 className="type-heading">Earlier builds</h3>
               <OutLink href={socials[1].href} label="More on GitHub" />
             </div>
-            <ul data-spot-group className="mt-10 grid grid-cols-1 gap-x-6 gap-y-16 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
-              {earlier.map((p) => (
-                <li key={p.id} className="flute-host flex flex-col">
+            <ul data-spot-group className="mt-10 grid grid-cols-1 gap-x-6 gap-y-16 md:mt-14 md:grid-cols-2 xl:grid-cols-4">
+              {earlier.map((p, i) => (
+                <li key={p.id} className="flex flex-col">
                   <a
                     href={`/projects/${p.id}`}
                     data-cover-card={p.id}
@@ -435,13 +435,16 @@ export default function Projects() {
                       reduce={reduce}
                       className="h-full w-full object-cover object-top transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                     />
-                    {!reduce && <FlutedGlass media={p.cover} ribs={18} hover />}
+                    <PixelResolve src={posterOf(p)} blocks={10} delay={i * 110} pos={focusOf(p)} className="bg-surface-1" />
                     <span className="pointer-events-none absolute inset-0 rounded-[16px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]" />
                   </a>
-                  {/* three across from lg: the link drops under the summary, level along the row */}
-                  <div className="mt-5 grid flex-1 grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 lg:grid-cols-1 lg:grid-rows-[1fr_auto] lg:gap-6">
+                  {/* the link sits under the summary, level along the row */}
+                  <div className="mt-5 grid flex-1 grid-rows-[1fr_auto] gap-6">
                     <div>
-                      <p className="type-meta text-muted">{p.kicker}</p>
+                      <p className="type-meta flex justify-between gap-4 text-muted">
+                        <span>{p.kicker}</span>
+                        {p.year && <span>{p.year}</span>}
+                      </p>
                       <h4 className="type-heading mt-2">{p.title}</h4>
                       <p className="mt-3 max-w-[46ch] text-[1rem] leading-relaxed text-muted text-pretty">{p.summary}</p>
                     </div>

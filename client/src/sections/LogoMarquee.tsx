@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Pause, Play } from "@phosphor-icons/react";
 import { gsap } from "@/lib/gsap";
 import { useSmoothScroll } from "@/lib/smooth-scroll";
 import { useReducedMotionPref } from "@/lib/use-media";
@@ -9,8 +8,8 @@ import { useReducedMotionPref } from "@/lib/use-media";
   (public/logos/mono, cut from the originals with their knockouts kept) painted in the ink
   color, so the row reads as one system in both themes; hovering one brings back its real
   colors. The band drifts left, follows the scroll direction, speeds up with scroll velocity
-  and settles to a stop under the pointer or when paused with its switch (or a tap). Reduced
-  motion: a still row.
+  and settles to a stop under the pointer (on touch, a tap stops it and the next one starts it).
+  Reduced motion: a still row.
 */
 
 const LOGOS = [
@@ -89,20 +88,7 @@ export default function LogoMarquee() {
   return (
     <section aria-label="Teams I’ve built for" className="relative border-y border-hairline">
       <div className="mx-auto flex max-w-[1680px] flex-col gap-5 px-5 py-7 md:flex-row md:items-center md:gap-10 md:px-10 md:py-9">
-        <div className="flex shrink-0 items-center justify-between gap-3">
-          <p className="type-meta whitespace-nowrap text-muted">Teams I’ve built for</p>
-          {!reduce && (
-            <button
-              type="button"
-              aria-pressed={paused}
-              aria-label="Pause the logo band"
-              onClick={() => setPaused((v) => !v)}
-              className="grid size-8 place-items-center rounded-full text-muted shadow-[inset_0_0_0_1px_var(--hairline)] transition-colors duration-300 hover:bg-surface-1 hover:text-ink active:scale-95"
-            >
-              {paused ? <Play size={12} weight="fill" aria-hidden="true" /> : <Pause size={12} weight="fill" aria-hidden="true" />}
-            </button>
-          )}
-        </div>
+        <p className="type-meta shrink-0 whitespace-nowrap text-muted">Teams I’ve built for</p>
         <div ref={viewRef} onPointerEnter={() => setColors(true)} className={reduce ? "min-w-0 flex-1" : "marquee-mask min-w-0 flex-1 overflow-hidden"}>
           <ul ref={trackRef} className={reduce ? "flex flex-wrap items-center gap-x-12 gap-y-6" : "flex w-max items-center will-change-transform"}>
             {copies.map((copy) =>

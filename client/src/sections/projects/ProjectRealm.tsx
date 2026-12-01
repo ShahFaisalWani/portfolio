@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Lenis from "lenis";
-import { ArrowLeft, ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react";
 import { projects, type Media } from "@/content/site";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { useRealm, type ProjectId } from "@/lib/realm";
@@ -42,23 +42,8 @@ function toRows(gallery: Media[]): Row[] {
   return rows;
 }
 
-/* The recordings loop, so each one gets a pause. With reduced motion they never play, so there is none. */
-function PlayToggle({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={paused ? "Play recording" : "Pause recording"}
-      className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-surface-1/85 text-ink shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur-md transition-[background-color,transform] duration-300 hover:bg-surface-2 active:scale-95 md:bottom-4 md:right-4"
-    >
-      {paused ? <Play size={15} weight="fill" aria-hidden="true" /> : <Pause size={15} weight="fill" aria-hidden="true" />}
-    </button>
-  );
-}
-
 /* Frames show the whole shot at its own aspect ratio: these are UIs, so nothing gets cropped for a parallax. */
 function Frame({ media, reduce, className = "", style }: { media: Media; reduce: boolean; className?: string; style?: React.CSSProperties }) {
-  const [paused, setPaused] = useState(false);
   return (
     <figure className={className} style={style}>
       <div
@@ -67,9 +52,8 @@ function Frame({ media, reduce, className = "", style }: { media: Media; reduce:
         style={{ aspectRatio: `${media.w} / ${media.h}` }}
       >
         <div data-frame-media className="absolute inset-0">
-          <ProjectMedia media={media} reduce={reduce} active={!paused} className="h-full w-full object-cover" />
+          <ProjectMedia media={media} reduce={reduce} className="h-full w-full object-cover" />
         </div>
-        {media.kind === "video" && !reduce && <PlayToggle paused={paused} onToggle={() => setPaused(!paused)} />}
         {!reduce && (
           <div data-curtain aria-hidden="true" className="absolute inset-0 bg-canvas">
             <span className="absolute inset-x-0 bottom-0 h-px bg-accent" />
@@ -139,7 +123,6 @@ export default function ProjectRealm({ id }: { id: ProjectId }) {
   const reduce = useReducedMotionPref();
   // a direct visit hydrates a prerendered page: the hero is already painted, so it skips its intro
   const [fromHTML] = useState(isHydrating);
-  const [heroPaused, setHeroPaused] = useState(false);
   const rows = useMemo(() => toRows(project.gallery.filter((m) => m.src !== project.cover.src)), [project]);
   const [lead, ...rest] = rows;
 
@@ -332,9 +315,8 @@ export default function ProjectRealm({ id }: { id: ProjectId }) {
               style={{ aspectRatio: heroAspect(project.cover) }}
             >
               <div data-hero-media className="absolute inset-0 origin-top will-change-transform">
-                <ProjectMedia media={project.cover} reduce={reduce} eager active={!heroPaused} className="h-full w-full object-cover object-top" />
+                <ProjectMedia media={project.cover} reduce={reduce} eager className="h-full w-full object-cover object-top" />
               </div>
-              {project.cover.kind === "video" && !reduce && <PlayToggle paused={heroPaused} onToggle={() => setHeroPaused(!heroPaused)} />}
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] shadow-[inset_0_0_0_1px_var(--hairline)]" />
             </div>
           </div>

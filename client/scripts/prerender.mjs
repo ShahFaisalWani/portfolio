@@ -53,6 +53,12 @@ const shell = template
 await writeFile(path.join(dist, "app.html"), shell);
 await writeFile(path.join(dist, "admin.html"), shell);
 
+// Alwani DMC was folded into the Alwani Travel case study (Dec 2026): old links land there
+await writeFile(
+  path.join(dist, "projects", "dmc.html"),
+  `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Alwani Travel | ${person.name}</title><meta name="robots" content="noindex" /><link rel="canonical" href="${SITE}/projects/alwani" /><meta http-equiv="refresh" content="0; url=/projects/alwani" /><script>location.replace("/projects/alwani")</script></head><body><a href="/projects/alwani">Alwani Travel case study</a></body></html>`,
+);
+
 // 3. sitemap.xml and llms.txt
 const today = new Date().toISOString().slice(0, 10);
 await writeFile(
