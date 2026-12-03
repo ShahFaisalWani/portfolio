@@ -52,14 +52,16 @@ export default function ProjectMedia({
     };
     v.addEventListener("error", onError);
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         visible = e.isIntersecting;
         sync();
       },
       { threshold: 0.2 },
     );
     const nearIo = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         near = e.isIntersecting;
         sync();
       },

@@ -57,7 +57,8 @@ export default function MeshGradient({ reduce }: { reduce: boolean }) {
     if (!canvas) return;
     let cleanup = () => {};
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         if (!e.isIntersecting) return;
         io.disconnect();
         const shader = createShader(canvas, FRAG);

@@ -3,6 +3,7 @@ import { isHydrating } from "@/lib/prerender";
 import { inView } from "@/lib/view-transition";
 import { useReducedMotionPref } from "@/lib/use-media";
 import { scramble } from "@/lib/scramble";
+import { revealed } from "@/lib/loader";
 
 /*
   Text that decodes: each character cycles through random glyphs, then locks into place from
@@ -51,10 +52,17 @@ export default function Scramble({
         hidden = parseFloat(getComputedStyle(node).opacity) < 0.05;
         node = node.parentElement;
       }
-      if (hidden) timer = window.setTimeout(() => run(), delay);
+      // under the first-visit loader the hero's intros wait for the handoff, and so does this
+      let live = true;
+      cleanups.push(() => (live = false));
+      if (hidden)
+        revealed().then(() => {
+          if (live) timer = window.setTimeout(() => run(), delay);
+        });
     } else if (intro === "view" && !(isHydrating() && inView(el, 0.01))) {
       const io = new IntersectionObserver(
-        ([e]) => {
+        (entries) => {
+          const e = entries[entries.length - 1];
           if (!e.isIntersecting) return;
           io.disconnect();
           timer = window.setTimeout(() => run(), delay);

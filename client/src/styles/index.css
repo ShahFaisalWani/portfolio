@@ -1035,3 +1035,121 @@ html:has(dialog[open]) .cursor-layer {
   background: var(--accent);
   animation: caret-blink 1.1s infinite;
 }
+
+/* ======================================================================== Loader (lib/loader.ts)
+   First visit of a session: the pixel name resolves while the page is built behind it. The
+   positioning and first-paint cover live inline in index.html; this is the rest. */
+html[data-loading] :is(.rise, .blur-word, .kinetic-char) {
+  animation-play-state: paused;
+}
+/* the loader measures the name at rest, without its intro's offset and condensed width */
+[data-measure] .kinetic-char {
+  animation: none !important;
+}
+#loader[data-exit] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+#loader canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.loader-top {
+  position: absolute;
+  left: 1.25rem;
+  top: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.loader-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.7rem;
+  color: var(--ink);
+}
+.loader-caret {
+  width: 0.55em;
+  height: 1.1em;
+  background: var(--accent);
+  animation: caret-blink 1.1s infinite;
+}
+.loader-log {
+  color: var(--ink-muted);
+}
+.loader-log li {
+  display: grid;
+  grid-template-columns: 9ch 17ch 3ch;
+  gap: 0.75rem;
+  white-space: pre;
+}
+.loader-log li span:first-child {
+  color: var(--ink);
+}
+.loader-log [data-ok] {
+  color: var(--accent);
+}
+.loader-count {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15em;
+  color: var(--ink-muted);
+  font-size: clamp(3rem, 9vw, 9rem);
+  font-weight: 640;
+  font-stretch: 75%;
+  letter-spacing: -0.045em;
+  line-height: 0.8;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+}
+#loader[data-fonts] .loader-count {
+  opacity: 1;
+}
+.loader-pct {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.loader-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--hairline);
+}
+.loader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#loader[data-exit] :is(.loader-top, .loader-count, .loader-bar) {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.5s var(--ease-out-expo);
+}
+@media (min-width: 768px) {
+  .loader-top {
+    left: 2.5rem;
+    top: 1.75rem;
+  }
+  .loader-count {
+    right: 2.5rem;
+    bottom: 2.25rem;
+  }
+}

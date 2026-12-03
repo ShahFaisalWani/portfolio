@@ -30,10 +30,35 @@
         var t = localStorage.getItem("theme-state");
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
+      // The loader (src/lib/loader.ts): the first visit of a session to the home page, with motion.
+      try {
+        if (
+          location.pathname === "/" &&
+          !location.hash &&
+          !sessionStorage.getItem("loader-seen") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          document.documentElement.setAttribute("data-loading", "");
+      } catch (e) {}
     </script>
+    <style>
+      /* before any stylesheet: the loader covers the page from the first paint */
+      #loader { display: none; }
+      html[data-loading] #loader { display: block; position: fixed; inset: 0; z-index: 55; background: var(--canvas, #0b0b0c); }
+      html[data-loading][data-theme="light"] #loader { background: var(--canvas, #efefec); }
+    </style>
 
   </head>
   <body>
+    <div id="loader" aria-hidden="true">
+      <canvas></canvas>
+      <div class="loader-top">
+        <p class="loader-title"><span data-title>Resolving signal</span><span class="loader-caret"></span></p>
+        <ol class="loader-log" data-log></ol>
+      </div>
+      <p class="loader-count"><span data-count>0</span><span class="loader-pct">%</span></p>
+      <div class="loader-bar"><span data-bar></span></div>
+    </div>
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

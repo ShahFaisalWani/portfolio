@@ -30,6 +30,8 @@ export type Tunnel = {
   poke: (x: number, y: number) => void;
   /* uploads one decoded photo, if one is waiting; false once every photo is in */
   pump: () => boolean;
+  /* photos on the GPU so far, and how many there are */
+  loaded: () => [number, number];
   recolor: (c: TunnelColors) => void;
   dispose: () => void;
 };
@@ -839,6 +841,7 @@ export function createTunnel(canvas: HTMLCanvasElement, photos: TunnelPhoto[], f
       if (!disposed) upload();
       return remaining > 0 && !disposed;
     },
+    loaded: () => [all.length - remaining, all.length],
     recolor: (c) => {
       col = c;
     },

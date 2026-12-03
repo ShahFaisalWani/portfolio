@@ -15,10 +15,29 @@ import Cursor from "@/components/Cursor";
 import PixelCat from "@/components/PixelCat";
 import { ContactProvider } from "@/lib/contact";
 import { RealmProvider, useRealm } from "@/lib/realm";
-import { SmoothScrollProvider } from "@/lib/smooth-scroll";
+import { SmoothScrollProvider, useSmoothScroll } from "@/lib/smooth-scroll";
+import { loaderActive, revealed } from "@/lib/loader";
 import { pingTraffic } from "@/lib/analytics";
 import { useUiSounds } from "@/lib/sound";
 import { useSpotlight } from "@/lib/spotlight";
+
+/* The page holds still while the first-visit loader covers it (lib/loader.ts). */
+function LoaderLock() {
+  const { lock, unlock } = useSmoothScroll();
+  useEffect(() => {
+    if (!loaderActive()) return;
+    let held = true;
+    lock();
+    const release = () => {
+      if (!held) return;
+      held = false;
+      unlock();
+    };
+    revealed().then(release);
+    return release;
+  }, [lock, unlock]);
+  return null;
+}
 
 /* The page, plus the case study layer that opens over it at /projects/:id. */
 function Layers() {
@@ -66,6 +85,7 @@ export default function Home() {
     <SmoothScrollProvider>
       <ContactProvider>
         <RealmProvider>
+          <LoaderLock />
           <Layers />
           <ContactDialog />
           <div className="grain" aria-hidden="true" />

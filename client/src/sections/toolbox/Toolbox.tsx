@@ -77,7 +77,8 @@ export default function Toolbox() {
     const section = sectionRef.current!;
     let cancelled = false;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         if (!e.isIntersecting) return;
         io.disconnect();
         import("@/content/logos")
@@ -100,10 +101,13 @@ export default function Toolbox() {
     let cancelled = false;
 
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        // the newest entry: a busy main thread can batch several crossings, and reading the first
+        // (barely in view) left the desk unstarted until the tray left the screen and came back
         if (entry.isIntersecting) {
           if (handle) handle.resume();
-          else if (entry.intersectionRatio > 0.3) {
+          else if (entry.intersectionRatio > 0.28) {
             import("./physics")
               .then(({ startDesk }) => {
                 if (cancelled || handle) return;
@@ -135,7 +139,7 @@ export default function Toolbox() {
     let visible = false;
     let buffer = "";
     let clear = 0;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver((es) => (visible = es[es.length - 1].isIntersecting), { threshold: 0.4 });
     io.observe(tray);
     const onKey = (e: KeyboardEvent) => {
       if (!visible || e.metaKey || e.ctrlKey || e.altKey || e.repeat || realmStore.get()) return;

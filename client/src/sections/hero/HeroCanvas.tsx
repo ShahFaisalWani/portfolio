@@ -3,6 +3,7 @@ import { useTheme } from "@/lib/theme";
 import { afterLoad, createShader, cssColor, fit, GLSL_COMMON, loadTexture, mix, program, uncovered, visibleLoop, type Rgb } from "@/lib/gl";
 import portraitUrl from "@/assets/media/faisal-cut.webp";
 import StaticPortrait from "./StaticPortrait";
+import { loaderActive, report, revealed } from "@/lib/loader";
 
 /*
   The hero as raw signal, every pixel of it a particle. Two point passes draw:
@@ -462,29 +463,36 @@ export default function HeroCanvas({ sectionRef }: { sectionRef: RefObject<HTMLE
     let disposed = false;
     let cleanup = () => {};
 
+    // the loader waits on this: every way out reports the portrait done
+    const fallback = () => {
+      report("portrait", 1);
+      setMode("static");
+    };
     (async () => {
-      await afterLoad();
+      // under the first-visit loader there is no one to keep waiting: build at once
+      if (!loaderActive()) await afterLoad();
       await uncovered();
       const canvas = canvasRef.current;
       const section = sectionRef.current;
       if (disposed || !canvas || !section) return;
       const shader = createShader(canvas, BG_FRAG);
-      if (!shader) return setMode("static");
+      if (!shader) return fallback();
       const { gl, u: bgU, draw } = shader;
       // the particles read the photo and the displacement field in their vertex shaders
       const fieldP = gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) >= 2 ? program(gl, FIELD_VERT, FIELD_FRAG, "a") : null;
       const dotP = fieldP ? program(gl, DOT_VERT, DOT_FRAG, "a") : null;
       if (!fieldP || !dotP) {
         shader.dispose();
-        return setMode("static");
+        return fallback();
       }
       let tex: Awaited<ReturnType<typeof loadTexture>>;
       try {
         tex = await loadTexture(gl, portraitUrl);
       } catch {
         shader.dispose();
-        return setMode("static");
+        return fallback();
       }
+      report("portrait", 0.6);
       if (disposed) return shader.dispose();
 
       const disp = gl.createTexture();
@@ -763,7 +771,19 @@ export default function HeroCanvas({ sectionRef }: { sectionRef: RefObject<HTMLE
           setMode("live");
         }
       };
-      let stop = visibleLoop(section, frame);
+      // under the loader: one frame now, so the GPU has everything before anyone sees it, then the
+      // boot (field switching on, portrait scanning in) plays from the start at the handoff
+      let stop = () => {};
+      if (loaderActive()) {
+        frame(performance.now());
+        report("portrait", 1, `${(dotCount + fieldCount).toLocaleString("en-US")} particles`);
+        revealed().then(() => {
+          if (disposed) return;
+          t0 = 0;
+          prev = 0;
+          stop = visibleLoop(section, frame);
+        });
+      } else stop = visibleLoop(section, frame);
 
       // a GPU reset blanks the canvas: hand over to the still portrait
       const onLost = (e: Event) => {

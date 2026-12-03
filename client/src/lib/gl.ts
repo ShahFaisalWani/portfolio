@@ -206,7 +206,9 @@ export function visibleLoop(el: Element, frame: (now: number) => void, margin = 
     }
   };
   const io = new IntersectionObserver(
-    ([e]) => {
+    (entries) => {
+      // a busy main thread can deliver several crossings at once: only the newest one counts
+      const e = entries[entries.length - 1];
       onScreen = e.isIntersecting;
       sync();
     },

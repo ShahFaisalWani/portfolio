@@ -52,7 +52,7 @@ export default function LogoMarquee() {
     let onScreen = false;
     const ro = new ResizeObserver(() => (span = track.scrollWidth / 2));
     ro.observe(track);
-    const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
+    const io = new IntersectionObserver((es) => (onScreen = es[es.length - 1].isIntersecting));
     io.observe(view);
 
     const tick = (_t: number, dt: number) => {

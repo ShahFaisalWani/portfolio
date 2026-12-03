@@ -3,7 +3,11 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { initAnalytics } from "./lib/analytics";
+import { startLoader } from "./lib/loader";
 import "./styles/index.css";
+
+// first visit of the session: the loader paints over the page while it is built (lib/loader.ts)
+startLoader();
 
 const root = document.getElementById("root")!;
 const app = (

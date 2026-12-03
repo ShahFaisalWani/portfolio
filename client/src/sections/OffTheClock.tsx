@@ -3,6 +3,7 @@ import BlurTitle from "@/components/BlurTitle";
 import { useReducedMotionPref } from "@/lib/use-media";
 import { useTheme } from "@/lib/theme";
 import { afterLoad, cssColor, visibleLoop } from "@/lib/gl";
+import { loaderActive, report } from "@/lib/loader";
 import { createTunnel, type Tunnel, type TunnelPhoto } from "@/lib/tunnel";
 import finaleSrc from "@/assets/media/tunnel/finale.webp";
 
@@ -95,6 +96,7 @@ function Flight({ onFail }: { onFail: () => void }) {
     let cancelled = false;
     let stop = () => {};
     let idle: number = 0;
+    let pumpRaf = 0;
     let ro: ResizeObserver | null = null;
     let x = -1;
     let last = 0;
@@ -132,8 +134,12 @@ function Flight({ onFail }: { onFail: () => void }) {
     };
 
     const start = async () => {
-      // shaders, buffers and the photo decodes wait for an idle moment after load
-      await afterLoad();
+      // shaders, buffers and the photo decodes wait for an idle moment after load, or, under the
+      // first-visit loader, start at once: the loader waits for the photos (up to a point)
+      const loading = loaderActive();
+      // (a task's delay either way, so a mount that is torn down at once never builds: disposing
+      // loses the canvas's context for good)
+      await (loading ? new Promise((r) => setTimeout(r, 0)) : afterLoad());
       if (cancelled) return;
       const colors = () => ({
         canvas: cssColor("--canvas"),
@@ -143,7 +149,10 @@ function Flight({ onFail }: { onFail: () => void }) {
         accent: cssColor("--accent"),
       });
       tunnel = createTunnel(canvas, PHOTOS, FINALE, colors());
-      if (!tunnel) return fail.current();
+      if (!tunnel) {
+        report("tunnel", 1);
+        return fail.current();
+      }
       recolor.current = () => tunnel?.recolor(colors());
       ro = new ResizeObserver(() => tunnel?.layout());
       ro.observe(canvas);
@@ -152,12 +161,19 @@ function Flight({ onFail }: { onFail: () => void }) {
         stage.addEventListener("pointerleave", onLeave);
       }
       // photos go up to the GPU in idle time, one at a time, before anyone gets here
+      // (while the loader is up, one a frame: nobody is scrolling yet)
       const pump = () => {
         if (cancelled || !tunnel) return;
         const more = tunnel.pump();
-        if (more) idle = typeof window.requestIdleCallback === "function" ? requestIdleCallback(pump, { timeout: 500 }) : window.setTimeout(pump, 50);
+        const [n, of] = tunnel.loaded();
+        report("tunnel", more ? n / of : 1, `${n}/${of} photos`);
+        if (!more) return;
+        if (loaderActive()) pumpRaf = requestAnimationFrame(pump);
+        else idle = typeof window.requestIdleCallback === "function" ? requestIdleCallback(pump, { timeout: 500 }) : window.setTimeout(pump, 50);
       };
       pump();
+      // and one frame of the tunnel itself, so its programs are warm
+      if (loading) frame(performance.now());
       stop = visibleLoop(section, frame, "10% 0px");
     };
     start();
@@ -166,6 +182,7 @@ function Flight({ onFail }: { onFail: () => void }) {
       cancelled = true;
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
       clearTimeout(idle);
+      cancelAnimationFrame(pumpRaf);
       ro?.disconnect();
       stop();
       stage.removeEventListener("pointermove", onMove);

@@ -85,7 +85,8 @@ export default function PixelResolve({
 
     let started = false;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         if (!e.isIntersecting || started) return;
         started = true;
         io.disconnect();

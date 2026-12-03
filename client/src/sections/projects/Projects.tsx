@@ -198,7 +198,8 @@ function usePixelScreen(setShown: (i: number) => void) {
     loadImage(posterOf(featured[0])).then(hold);
     show(true);
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         if (!e.isIntersecting || phase !== "hold") return;
         io.disconnect();
         start("in", coarse());

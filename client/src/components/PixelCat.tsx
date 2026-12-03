@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { loaderActive } from "@/lib/loader";
 import { useReducedMotionPref } from "@/lib/use-media";
 import { realmStore } from "@/lib/realm";
 import { play } from "@/lib/sound";
@@ -178,6 +179,7 @@ function blocked() {
   return (
     document.hidden ||
     realmStore.get() ||
+    loaderActive() ||
     !!document.querySelector("dialog[open], [aria-controls='mobile-menu'][aria-expanded='true']")
   );
 }
