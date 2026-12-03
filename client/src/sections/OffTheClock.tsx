@@ -166,7 +166,9 @@ function Flight({ onFail }: { onFail: () => void }) {
         if (cancelled || !tunnel) return;
         const more = tunnel.pump();
         const [n, of] = tunnel.loaded();
-        report("tunnel", more ? n / of : 1, `${n}/${of} photos`);
+        // the loader is satisfied at 85%: the nearest photos and the finale come first, and the
+        // last few (deep in the tunnel) keep going up in idle time after the reveal
+        report("tunnel", more ? n / (of * 0.85) : 1, `${n}/${of} photos`);
         if (!more) return;
         if (loaderActive()) pumpRaf = requestAnimationFrame(pump);
         else idle = typeof window.requestIdleCallback === "function" ? requestIdleCallback(pump, { timeout: 500 }) : window.setTimeout(pump, 50);

@@ -50,6 +50,7 @@ export function report(name: "portrait" | "keycaps" | "tunnel" | "type", p: numb
 
 const MIN_MS = 1700; // the name takes at least this long to resolve, however warm the cache
 const SOFT_CAP = 6500; // after this, only the hero, keys and type are waited for
+const GRACE = 2500; // and once those are in, the tunnel gets at most this much longer
 const HARD_CAP = 11000; // and after this, nothing
 const EXIT_MS = 1500;
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=<>/";
@@ -255,6 +256,7 @@ export function startLoader() {
   let shown = 0; // the displayed progress
   let prev = t0;
   let doneAt = 0;
+  let needAt = 0;
   let exitAt = 0;
   let exitCells: Float32Array | null = null;
   let exitCols = 0;
@@ -271,7 +273,8 @@ export function startLoader() {
       if (t.required && t.p < 1) need = false;
     }
     const p = sum / all;
-    if (p >= 1 || e > HARD_CAP || (need && e > SOFT_CAP)) return 1;
+    if (need && !needAt) needAt = now;
+    if (p >= 1 || e > HARD_CAP || (need && (e > SOFT_CAP || now - needAt > GRACE))) return 1;
     return Math.min(p, 0.99);
   };
 
